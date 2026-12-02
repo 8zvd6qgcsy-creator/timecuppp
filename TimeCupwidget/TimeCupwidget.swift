@@ -85,31 +85,43 @@ struct TCYearCupProvider: TimelineProvider {
     }
     
     func getSnapshot(in context: Context, completion: @escaping (TCYearCupEntry) -> Void) {
+        let events = context.isPreview ? sampleEvents : TCWidgetEventReader.loadEvents()
         completion(
             TCYearCupEntry(
                 date: Date(),
-                events: TCWidgetEventReader.loadEvents()
+                events: events
             )
         )
     }
     
     func getTimeline(in context: Context, completion: @escaping (Timeline<TCYearCupEntry>) -> Void) {
         let now = Date()
-        
-        let nextRefresh = Calendar.current.date(
-            byAdding: .minute,
-            value: 30,
-            to: now
-        ) ?? now.addingTimeInterval(1800)
-        
-        let entry = TCYearCupEntry(
-            date: now,
-            events: TCWidgetEventReader.loadEvents()
-        )
-        
+        let events = TCWidgetEventReader.loadEvents()
+        let calendar = Calendar.current
+        let sixHoursLater = now.addingTimeInterval(6 * 3600)
+        let tomorrowStart = calendar.startOfDay(for: calendar.date(byAdding: .day, value: 1, to: now) ?? now.addingTimeInterval(86_400))
+
+        var boundaries = Set<Date>()
+        boundaries.insert(now)
+        if tomorrowStart <= sixHoursLater {
+            boundaries.insert(tomorrowStart)
+        }
+        for event in events {
+            if event.startDate > now && event.startDate <= sixHoursLater {
+                boundaries.insert(event.startDate)
+            }
+            if event.endDate > now && event.endDate <= sixHoursLater {
+                boundaries.insert(event.endDate)
+            }
+        }
+
+        let dates = Array(boundaries.sorted().prefix(4))
+        let entries = dates.map { TCYearCupEntry(date: $0, events: events) }
+        let nextRefresh = min(tomorrowStart, sixHoursLater)
+
         completion(
             Timeline(
-                entries: [entry],
+                entries: entries,
                 policy: .after(nextRefresh)
             )
         )
@@ -201,7 +213,8 @@ struct TCMediumEventWidget: View {
     let events: [TCWidgetEvent]
     
     private var visibleEvents: [TCWidgetEvent] {
-        Array(events.prefix(3))
+        let active = events.filter { $0.endDate > date }
+        return Array(active.prefix(3))
     }
     
     var body: some View {
@@ -290,11 +303,19 @@ struct TCWidgetEventRow: View {
                 ProgressView(value: event.progress(at: date))
                     .tint(.blue)
                 
-                Text(event.remainingText(at: date))
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                if date >= event.startDate && date < event.endDate {
+                    Text(timerInterval: date...event.endDate, countsDown: true)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                } else {
+                    Text(event.remainingText(at: date))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -383,6 +404,7 @@ struct TCLargeYearWidget: View {
                 columns: 21,
                 spacing: 3
             )
+            .accessibilityLabel("\(info.year)年已过\(info.completedDays)天，共\(info.totalDays)天")
             
             HStack {
                 Label("已过 / 今天：满杯", systemImage: "drop.fill")

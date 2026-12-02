@@ -63,7 +63,7 @@ WidgetKit 不会让你每秒刷一次小组件（一天只给 40–70 次刷新�
 
 1. 用 Xcode 26 打开 `timecup.xcodeproj`；
 2. 两个 target（`timecup` 与 `TimeCupwidget`）都选自己的 Team；原工程用的是 `797M54YCK5`，不是自己的会签名失败；
-3. 改 App Group：`group.com.liuhua.timecup` 在 `timecup/ContentView.swift` 与 `TimeCupwidget/TimeCupwidget.swift` 各出现一次，**两处必须一致**，否则小组件读不到事件；
+3. 改 App Group：`group.com.liuhua.timecup` 在 `timecup/Services.swift` 与 `TimeCupwidget/TimeCupwidget.swift` 各出现一次，**两处必须一致**，否则小组件读不到事件；
 4. 真机运行 → 回桌面长按 → 左上角「+」→ 搜 TimeCup 添加小组件。
 
 ## 👤 作者
