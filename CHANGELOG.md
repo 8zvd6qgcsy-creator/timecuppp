@@ -18,3 +18,12 @@
   - `BubbleLayer` 从 20 个 `Circle` SwiftUI 子视图重构为单张 `Canvas` 绘制。
   - `EventStore.save()` 对 `WidgetCenter.shared.reloadAllTimelines()` 增加 1.2 秒防抖合并。
 - **代码模块化与复用**：将原本 2,055 行的 `ContentView.swift` 拆分为 `Models.swift`、`Services.swift`、`CupViews.swift`、`EventViews.swift` 与 `ContentView.swift`；抽取 `WaterWaveMath` 消除双波形计算重复；`Haptics` 复用反馈生成器实例；补齐浮标、行内编辑按钮及年度水杯的 VoiceOver 无障碍标签。
+
+### 测试
+
+- 新增独立 Foundation 单元测试 `Tests/ModelTests.swift`，覆盖 `TimeEvent` 进度计算/百分比/状态文案与 `TimeHelper` 时长格式化逻辑。
+- 更新 `.github/workflows/ci.yml`，在模拟器构建前自动编译并执行 `Tests/ModelTests.swift`。
+
+### 文档
+
+- 更新 `README.md`：补充单元测试运行方式与项目目录结构说明。
