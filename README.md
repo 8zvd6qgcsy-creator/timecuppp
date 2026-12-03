@@ -66,6 +66,27 @@ WidgetKit 不会让你每秒刷一次小组件（一天只给 40–70 次刷新�
 3. 改 App Group：`group.com.liuhua.timecup` 在 `timecup/Services.swift` 与 `TimeCupwidget/TimeCupwidget.swift` 各出现一次，**两处必须一致**，否则小组件读不到事件；
 4. 真机运行 → 回桌面长按 → 左上角「+」→ 搜 TimeCup 添加小组件。
 
+## 🧪 单元测试
+
+核心时间计算与进度格式化逻辑（`timecup/Models.swift`）配有独立 Foundation 单元测试，可在 macOS 上直接运行（CI 也会自动执行）：
+
+```bash
+swiftc timecup/Models.swift Tests/ModelTests.swift -o /tmp/timecup_model_tests && /tmp/timecup_model_tests
+```
+
+## 📁 目录结构
+
+```text
+.
+├── timecup/                    # 主 App 源码（SwiftUI、物理引擎、数据模型）
+├── TimeCupwidget/              # WidgetKit 桌面小组件扩展
+├── Tests/ModelTests.swift      # 纯 Foundation 数据模型单元测试
+├── docs/                       # 示意图与文档资源
+├── .github/workflows/ci.yml    # macOS CI（模型单测 + 无签名模拟器构建）
+├── CHANGELOG.md                # 版本变更记录
+└── README.md
+```
+
 ## 👤 作者
 
 刘斌
