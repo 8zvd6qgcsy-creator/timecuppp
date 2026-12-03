@@ -24,6 +24,11 @@ jobs:
           echo "--- runtimes ---"
           xcrun simctl list runtimes | head -10
 
+      - name: Run pure Foundation model tests
+        run: |
+          swiftc timecup/Models.swift Tests/ModelTests.swift -o /tmp/timecup_model_tests
+          /tmp/timecup_model_tests
+
       - name: Warn when the runner SDK is older than the project target
         run: |
           SDK="$(xcrun --sdk iphonesimulator --show-sdk-version)"
