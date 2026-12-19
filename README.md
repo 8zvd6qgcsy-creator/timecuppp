@@ -81,3 +81,30 @@ WidgetKit 不会让你每秒刷一次小组件（一天只给 40–70 次刷新�
 ## 📄 许可
 
 课程设计作品
+
+---
+
+## 技术栈
+
+- **Swift 5 / SwiftUI**：App 本体与界面，水面动画由 CADisplayLink 以 90fps+ 高刷新率驱动。
+- **WidgetKit**：桌面小组件（小 / 中 / 大三种尺寸），进行中事件的倒计时用系统 `Text(timerInterval:)` 走秒，不消耗小组件刷新预算。
+- **物理与感应**：emoji 事件漂浮在水面上，支持拖拽、碰撞与重力感应；震动反馈可配置。
+- **GitHub Actions**：CI 构建（见上方 build 徽章）。
+
+## 目录结构
+
+```text
+timecuppp/
+├── timecup/                          # App 本体源码
+├── TimeCupwidget/                    # 桌面小组件扩展源码
+├── timecup.xcodeproj/                # Xcode 工程文件
+├── docs/                             # 文档与示意图
+├── TimeCupwidgetExtension.entitlements
+├── CHANGELOG.md                      # 更新日志
+├── LICENSE
+└── README.md                         # 本说明
+```
+
+## 使用方法速览
+
+用 Xcode 打开 `timecup.xcodeproj` 构建并安装到 iPhone 后，添加事件（考试、比赛、纪念日等），即可在 App 里看事件漂在水面上、倒计时精确到秒；也可以把小组件加到桌面，随时瞥一眼还剩多久。详细的构建与真机安装说明见上文。
